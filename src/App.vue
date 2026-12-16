@@ -161,11 +161,13 @@ provideGoToPage(goTo);
 /**
  * Starts the chosen mode. Settings are read again first: the mode that
  * just closed saved today's play time, and the next one must count on
- * from it (W2).
+ * from it (W2). The mode's log is read again too, so a second run in the
+ * same visit builds its reviews on the answers the first one saved.
  */
 async function chooseMode(next: PlayMode): Promise<void> {
   const latest = await orFallback(loadSettings, null);
   if (latest) settings.value = latest;
+  if (next === 'words') pastEvents.value = await orFallback(loadEvents, pastEvents.value);
   if (next === 'bunpou') grammarEvents.value = await orFallback(loadGrammarEvents, []);
   mode.value = next;
   page.value = 'game';
