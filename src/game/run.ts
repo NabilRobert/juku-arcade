@@ -54,7 +54,7 @@ export interface RunState {
   /** Words peeked at in this set: matching them scores nothing (L9). */
   peekedWordIds: readonly string[];
   /** Missed or peeked words waiting to be dealt again (R3). */
-  comebackWordIds: readonly string[];
+  comebackWords: readonly DeckWord[];
   /** This run's latest missed words, newest first, flippable while paused (L9). */
   missedTray: readonly DeckWord[];
 }
@@ -111,11 +111,6 @@ function withExposure(exposure: DecoyExposure, set: DealtSet): DecoyExposure {
   return decoyType ? { ...exposure, [decoyType]: exposure[decoyType] + 1 } : exposure;
 }
 
-function comebackWords(state: RunState, context: RunContext): DeckWord[] {
-  const due = state.comebackWordIds.slice(0, MAX_COMEBACKS_PER_SET);
-  return context.pool.filter((word) => due.includes(word.id));
-}
-
 /**
  * Logs which error type the set's decoy tests, so reports can divide misses
  * by how often each type was shown (D27).
@@ -138,7 +133,7 @@ function dealEvent(
 }
 
 function withDealtSet(state: RunState, context: RunContext, nowMs: number): RunState {
-  const comebacks = comebackWords(state, context);
+  const comebacks = state.comebackWords.slice(0, MAX_COMEBACKS_PER_SET);
   const set = dealSet(context.pool, context.random, state.decoyExposure, comebacks);
   const dealtIds = set.words.map((word) => word.id);
   const setIndex = state.setIndex + 1;
@@ -158,7 +153,7 @@ function withDealtSet(state: RunState, context: RunContext, nowMs: number): RunS
     decoyExposure: withExposure(state.decoyExposure, set),
     flippedWord: null,
     peekedWordIds: [],
-    comebackWordIds: state.comebackWordIds.filter((id) => !dealtIds.includes(id)),
+    comebackWords: state.comebackWords.filter((word) => !dealtIds.includes(word.id)),
   };
 }
 
@@ -189,7 +184,7 @@ export function startRun(
     pausedAtMs: null,
     flippedWord: null,
     peekedWordIds: [],
-    comebackWordIds: [],
+    comebackWords: [],
     missedTray: [],
     events: [
       makeEvent(context.identity, new Date(nowMs), {

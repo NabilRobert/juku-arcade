@@ -69,7 +69,7 @@ function withPeek(state: RunState, context: RunContext, word: DeckWord, nowMs: n
   return {
     ...state,
     peekedWordIds: [...state.peekedWordIds, word.id],
-    comebackWordIds: withComeback(state.comebackWordIds, word.id),
+    comebackWords: withComeback(state.comebackWords, word),
     events: [...state.events, event],
   };
 }

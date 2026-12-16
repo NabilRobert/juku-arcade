@@ -230,7 +230,9 @@ flowchart LR
 4. **▶ Resume** calls **`pause.ts: resume`**, which moves the set's clock
    on by the time spent paused.
 5. Missed and peeked words come back in the next set, up to 3 per set
-   (**`run.ts: comebackWords`**, **`deal.ts: pickWords`**).
+   (**`run.ts: withDealtSet`**, **`deal.ts: pickWords`**). The run keeps the
+   words themselves in `comebackWords`, because a word answered today has
+   left the day's pool.
 
 ## The flow, part 4: memory across visits
 
@@ -632,7 +634,7 @@ fields. They stay in memory until slice 3 stores them.
 | **Event** | One logged action with every R6 field, the raw material for the reports | `events.ts` |
 | **Pause / flip** | Pausing stops the clock and turns cards face down; flipping shows a card's back | `pause.ts`, `CardBack.vue` |
 | **Peek** | Flipping an unmatched card on the board: the word then scores nothing and comes back soon | `pause.ts: withPeek` |
-| **Comeback** | A missed or peeked word dealt again in the next set | `comebacks.ts`, `run.ts: comebackWords` |
+| **Comeback** | A missed or peeked word dealt again in the next set | `comebacks.ts`, `run.ts: withDealtSet` |
 | **Missed tray** | This run's last 8 missed words, flippable while paused | `MissedTray.vue` |
 | **Kanji note** | A kanji's readings, meanings and other words, carried in each deck for the card's back | `KanjiNote` in `types.ts`, `scripts/deck-kanji.ts` |
 | **Leitner box** | Boxes 1–5; a word waits 1, 2, 4, 8 or 16 days before it's due again. Wrong goes to box 1 | `memory/leitner.ts` |
