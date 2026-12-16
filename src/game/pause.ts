@@ -20,8 +20,13 @@ function pauseEvent(state: RunState, context: RunContext, nowMs: number, kind: '
   });
 }
 
+/**
+ * Pauses in any phase, between sets too: a hidden tab, End run or the daily
+ * cap can come while a set's answers show, and the run must then wait for
+ * the player rather than deal and time out sets behind the screen.
+ */
 export function pause(state: RunState, context: RunContext, nowMs: number): RunState {
-  if (state.phase !== 'playing' || state.pausedAtMs !== null) return state;
+  if (state.pausedAtMs !== null) return state;
   return {
     ...state,
     pausedAtMs: nowMs,
@@ -45,7 +50,9 @@ export function resume(state: RunState, context: RunContext, nowMs: number): Run
   };
 }
 
+/** Only while the set is in play: a word whose set is over was already scored. */
 function isPeek(state: RunState, word: DeckWord): boolean {
+  if (state.phase !== 'playing') return false;
   const isOnBoard = state.set.words.some((candidate) => candidate.id === word.id);
   const isMatched = state.matchedWordIds.includes(word.id);
   return isOnBoard && !isMatched && !state.peekedWordIds.includes(word.id);
