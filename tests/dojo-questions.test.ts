@@ -74,6 +74,35 @@ describe('what the dojo asks', () => {
     expect(availableKinds(pools)).toEqual(['word', 'kanji', 'grammar']);
   });
 
+  it('asks about kanji found perfectly only, however many others the deck has', () => {
+    // A deck the size of a real level: many kanji, of which the player knows one.
+    const others = Array.from({ length: 300 }, (_, index) => String.fromCodePoint(0x5000 + index));
+    const bigDeck: Deck = {
+      ...DECK,
+      kanji: {
+        ...DECK.kanji,
+        ...Object.fromEntries(others.map((kanji) => [kanji, note(['カ'], [])])),
+      },
+      words: [
+        ...DECK.words,
+        ...others.map((kanji, index) =>
+          used(`k${index}`, kanji, `か${index}`, { [kanji]: ['カ'] }),
+        ),
+      ],
+    };
+    const pools = dojoPools(bigDeck.words, kanjiPool(bigDeck), {
+      ...empty,
+      kanjiRounds: [{ day: DAY, kanji: '生', isPerfect: true }],
+    });
+    const random = seededRandom(3);
+    const asked = new Set<string>();
+    for (let question = 0; question < 50; question++) {
+      const next = nextQuestion(pools, random);
+      if (next.kind === 'kanji') asked.add(next.round.kanji);
+    }
+    expect([...asked]).toEqual(['生']);
+  });
+
   it("offers a word's reading among three wrong ones, its own decoys first", () => {
     const word = DECK.words[0];
     if (word === undefined) throw new Error('the test deck has no words');

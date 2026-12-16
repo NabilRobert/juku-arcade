@@ -21,8 +21,6 @@ import type { QuestionKind } from './dojo-run.ts';
 /** Words the player must have met before the dojo opens: enough for varied questions. */
 export const MIN_DOJO_WORDS = 10;
 const CHOICES_PER_WORD = 4;
-/** Deals tried to land on a kanji the player knows; far more than a fair pool needs. */
-const MAX_KANJI_DEALS = 60;
 
 export interface WordQuestion {
   kind: 'word';
@@ -114,11 +112,12 @@ export function wordQuestion(
 }
 
 function kanjiQuestion(pools: DojoPools, random: RandomSource): KanjiQuestion {
-  let round = dealKanjiRound(pools.kanjiPool, random, []);
-  for (let deal = 1; deal < MAX_KANJI_DEALS && !pools.kanji.has(round.kanji); deal++) {
-    round = dealKanjiRound(pools.kanjiPool, random, []);
-  }
-  return { kind: 'kanji', round };
+  // Every kanji the player hasn't found perfectly is left out of the draw, so
+  // the round is always about a known one; its wrong cards still come from
+  // the whole level. (Redrawing until a known kanji came up failed on real
+  // decks: with 400 kanji and a few known, most draws ran out of tries.)
+  const unknown = [...pools.kanjiPool.readings.keys()].filter((kanji) => !pools.kanji.has(kanji));
+  return { kind: 'kanji', round: dealKanjiRound(pools.kanjiPool, random, unknown) };
 }
 
 function grammarQuestion(pools: DojoPools, random: RandomSource): GrammarQuestion | null {
