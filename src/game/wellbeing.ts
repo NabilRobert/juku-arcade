@@ -72,7 +72,10 @@ export function tickPlayClock<T extends PlayTime>(
   isPaused: boolean,
 ): PlayTick<T> {
   // A sleeping laptop or a throttled tab can stall the timer; never count a stall as play.
-  const playedMs = isPaused ? 0 : Math.min(now.ms - clock.lastTickMs, MAX_TICK_GAP_MS);
+  // A clock set back (by hand or a time sync) gives a negative gap; count none, or
+  // the saver would take it off today's play and give back time under the daily cap.
+  const sinceLastTickMs = Math.max(0, now.ms - clock.lastTickMs);
+  const playedMs = isPaused ? 0 : Math.min(sinceLastTickMs, MAX_TICK_GAP_MS);
   const isSaveDue = playedMs > 0 && now.ms - clock.lastSaveMs >= PLAY_SAVE_EVERY_MS;
   return {
     clock: { lastTickMs: now.ms, lastSaveMs: isSaveDue ? now.ms : clock.lastSaveMs },

@@ -68,6 +68,13 @@ describe('the play clock, shared by both modes', () => {
     expect(tickPlayClock(clock, record, { ms: 60_000, day }, false).playedMs).toBe(MAX_TICK_GAP_MS);
   });
 
+  it('counts nothing when the clock is set back, so play time never shrinks', () => {
+    const anHourBack = { ms: -3_600_000, day };
+    const tick = tickPlayClock(clock, record, anHourBack, false);
+    expect(tick.playedMs).toBe(0);
+    expect(tick.record.playMsToday).toBe(record.playMsToday);
+  });
+
   it('asks for a save once enough time has passed since the last one', () => {
     const early = { lastTickMs: 1000, lastSaveMs: 0 };
     expect(tickPlayClock(early, record, { ms: 1100, day }, false).isSaveDue).toBe(false);
