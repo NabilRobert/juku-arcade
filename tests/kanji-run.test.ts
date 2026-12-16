@@ -6,7 +6,7 @@ import { THROW_S } from '../src/game/tuning.ts';
 import { PLAY_STEP_MS } from '../src/composables/useHand.ts';
 import type { Deck, KanjiNote } from '../src/deck/types.ts';
 import { CURSE_POINTS } from '../src/kanji/kanji-crests.ts';
-import { POINTS_PER_HIT } from '../src/kanji/kanji-round.ts';
+import { MAX_WRONG_PICKS, POINTS_PER_HIT } from '../src/kanji/kanji-round.ts';
 import { useKanjiRun } from '../src/kanji/useKanjiRun.ts';
 import { playSound } from '../src/sound/sfx.ts';
 import { deckWord, seededRandom } from './helpers/fixtures.ts';
@@ -202,6 +202,17 @@ describe('three wrong picks per kanji', () => {
     found.play();
     vi.advanceTimersByTime(10_000);
     expect(playSound).toHaveBeenCalledWith('applause');
+  });
+
+  it('stops throwing at the third wrong pick, so picking every card is no way round the limit (D45)', () => {
+    const run = runFor();
+    const everyCard = run.round.value.cards.map((_, index) => index);
+    for (const index of everyCard) run.toggle(index);
+    run.play();
+    vi.advanceTimersByTime(everyCard.length * PLAY_STEP_MS + THROW_MS);
+    expect(run.phase.value).toBe('revealed');
+    expect(run.lastResult.value?.wrongPicks).toBe(MAX_WRONG_PICKS);
+    expect(run.thrown.value.length).toBeLessThan(everyCard.length);
   });
 
   it('shows the answers after the third wrong pick', () => {
