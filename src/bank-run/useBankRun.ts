@@ -97,7 +97,10 @@ function usePot(
   function onPlay(now: RunState, before: RunState): void {
     if (now.combo > before.combo) {
       const matched = now.matchedWordIds.find((id) => !before.matchedWordIds.includes(id));
-      run.value = addMatch(run.value, now.combo, crests.multiplierFor(matched));
+      // Asked first, on its own line: an omikuji pays its gift into run.value as it's
+      // asked, and reading run.value in the same expression would drop the gift.
+      const multiplier = crests.multiplierFor(matched);
+      run.value = addMatch(run.value, now.combo, multiplier);
     }
     if (now.combo === 0 && before.combo > 0 && !isBanking) {
       const { run: next, lost } = losePot(run.value);
