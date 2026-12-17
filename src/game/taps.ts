@@ -111,7 +111,7 @@ function miss(state: RunState, context: RunContext, nowMs: number, pair: Pair): 
   const word = state.set.words.find((candidate) => candidate.id === pair.wordId);
   return {
     ...state,
-    comebackWordIds: withComeback(state.comebackWordIds, pair.wordId),
+    comebackWords: word ? withComeback(state.comebackWords, word) : state.comebackWords,
     missedTray: word ? withTrayWord(state.missedTray, word) : state.missedTray,
     combo: 0,
     level: levelAfterMiss(state.level),

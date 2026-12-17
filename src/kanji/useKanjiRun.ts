@@ -211,12 +211,22 @@ function usePlayback(table: Table, tally: Tally, crests: Crests, deal: () => Kan
     else table.phase.value = 'picking';
   }
 
+  /**
+   * Throws a picked card unless the third wrong pick has landed (D45): the
+   * cards still in the hand then stay there and count as unfound, so
+   * picking every card and playing them at once can't beat the limit.
+   */
+  function throwUnlessOutOfPicks(index: number): void {
+    if (wrongPicksLeft(table.round.value, table.thrown.value) === 0) return;
+    throwCard(index);
+  }
+
   function play(): void {
     if (table.phase.value !== 'picking' || table.picked.value.length === 0) return;
     crests.isScouting.value = false;
     table.phase.value = 'playing';
     const order = [...table.picked.value].sort((a, b) => a - b);
-    order.forEach((index, step) => later(() => throwCard(index), step * PLAY_STEP_MS));
+    order.forEach((index, step) => later(() => throwUnlessOutOfPicks(index), step * PLAY_STEP_MS));
     later(afterPlay, (order.length - 1) * PLAY_STEP_MS + THROW_MS);
   }
 

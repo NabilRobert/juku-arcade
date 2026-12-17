@@ -133,20 +133,35 @@ describe('comebacks and the missed tray', () => {
       const wideContext = { ...context, pool: [...largePool, ...context.pool] };
       const next = nextSet({ ...missed, phase: 'cleared' }, wideContext, START_MS);
       expect(next.set.words.map((candidate) => candidate.id)).toContain(word);
-      expect(next.comebackWordIds).not.toContain(word);
+      expect(next.comebackWords.map((queued) => queued.id)).not.toContain(word);
     }
+  });
+
+  it("deals a missed word again even once it has left the day's pool (R3)", () => {
+    // The review engine rebuilds the pool before every deal, and a word
+    // answered today is no longer due or new, so it leaves the pool.
+    const otherWords = Array.from({ length: 40 }, (_, index) =>
+      deckWord(`p${index}`, `語${index}`, `ご${index}`),
+    );
+    const { state, context } = start();
+    const word = wordIdAt(state, 0);
+    const missed = tapPair(state, context, word, decoyIndex(state), START_MS);
+    const laterPool = { ...context, pool: otherWords };
+    const next = nextSet({ ...missed, phase: 'cleared' }, laterPool, START_MS);
+    expect(next.set.words.map((candidate) => candidate.id)).toContain(word);
   });
 
   it('keeps comeback words that were not dealt queued for a later set', () => {
     const { state, context } = start();
     const allIds = context.pool.map((word) => word.id);
     const next = nextSet(
-      { ...state, phase: 'cleared', comebackWordIds: allIds },
+      { ...state, phase: 'cleared', comebackWords: context.pool },
       context,
       START_MS,
     );
     const dealtIds = next.set.words.map((word) => word.id);
-    expect(next.comebackWordIds).toEqual(allIds.filter((id) => !dealtIds.includes(id)));
+    const queuedIds = next.comebackWords.map((word) => word.id);
+    expect(queuedIds).toEqual(allIds.filter((id) => !dealtIds.includes(id)));
   });
 
   it(`keeps the newest ${MISSED_TRAY_SIZE} missed words, newest first`, () => {

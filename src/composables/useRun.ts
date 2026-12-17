@@ -161,7 +161,8 @@ function tick(driver: Driver, view: RunView, beforeTimeUp?: () => void): void {
   countPlayTime(driver, view);
   if (isOutOfTime(view.state.value, view.nowMs.value)) beforeTimeUp?.();
   view.state.value = timeUp(view.state.value, driver.context, view.nowMs.value);
-  if (view.state.value.phase !== 'playing') dealNextSetAfterPause(driver, view);
+  const isBetweenSets = view.state.value.phase !== 'playing';
+  if (isBetweenSets && view.state.value.pausedAtMs === null) dealNextSetAfterPause(driver, view);
   afterChange(driver, view);
 }
 

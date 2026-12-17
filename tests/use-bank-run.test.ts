@@ -139,4 +139,29 @@ describe('the bank run alongside a word run', () => {
     expect(bank.run.value.coins).toBe(100 - CURSE_COST);
     expect(bank.notice.value?.text).toContain('Cursed');
   });
+
+  /** A run whose first word carries an omikuji, matched; `giftRoll` picks its gift. */
+  async function matchOmikuji(giftRoll: number) {
+    const initial = start().state;
+    const [omikuji, ...rest] = initial.set.words;
+    if (omikuji === undefined) throw new Error('the set has no words');
+    // Crest rolls: the first word gets a crest, an omikuji; the rest get none.
+    const rolls = [0, 0.5, ...rest.map(() => 0.99), giftRoll];
+    const { state, bank } = bankFor(initial, () => rolls.shift() ?? 0.99);
+    state.value = { ...state.value, combo: 1, matchedWordIds: [omikuji.id] };
+    await nextTick();
+    return bank;
+  }
+
+  it('pays an omikuji gift into the pot, on top of the match', async () => {
+    const bank = await matchOmikuji(0);
+    expect(bank.notice.value?.text).toContain('50');
+    expect(bank.run.value.pot).toBe(COINS_PER_MATCH + 50);
+  });
+
+  it('pays an omikuji gift into the banked coins', async () => {
+    const bank = await matchOmikuji(0.9);
+    expect(bank.run.value.coins).toBe(30);
+    expect(bank.run.value.pot).toBe(COINS_PER_MATCH);
+  });
 });
