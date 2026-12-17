@@ -1,13 +1,14 @@
 // Choosing a mode from the start screen: a new word run starts from every answer saved so far.
 import 'fake-indexeddb/auto';
-import { readFileSync } from 'node:fs';
 import { flushPromises, shallowMount } from '@vue/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from '../src/App.vue';
 import ModePicker from '../src/components/ModePicker.vue';
 import ModeScreen from '../src/components/ModeScreen.vue';
 import { localDay, makeEvent } from '../src/game/events.ts';
+import type { Deck } from '../src/deck/types.ts';
 import { appendEvents, deleteAllData, saveSettings } from '../src/memory/storage.ts';
+import { deckWord } from './helpers/fixtures.ts';
 
 /** Long enough for App's IndexedDB reads (settings, logs, the deck) to settle. */
 const SETTLE_MS = 200;
@@ -23,8 +24,18 @@ afterEach(async () => {
   await deleteAllData();
 });
 
+// A small deck made here: the real decks are built by `npm run build`, which CI runs after the tests.
+const DECK: Deck = {
+  level: 'N5',
+  sourceCommit: 'test',
+  kanji: {},
+  words: ['あ', 'い', 'う', 'え', 'お'].map((kana, index) =>
+    deckWord(`word-${index + 1}`, `語${index}`, kana),
+  ),
+};
+
 async function mountOnStartScreen() {
-  const deckJson = readFileSync('public/decks/n5.json', 'utf8');
+  const deckJson = JSON.stringify(DECK);
   vi.stubGlobal('fetch', async () => new Response(deckJson, { status: 200 }));
   // The check-up is already offered today, so the app opens on the start screen.
   await saveSettings({
