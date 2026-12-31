@@ -5,7 +5,8 @@ Japanese learners. Match 5 kanji word cards (学校) to their readings
 (がっこう), with a decoy in the mix; combos raise the level and fill a pot
 you can bank or lose. A second mode asks for every reading of one kanji,
 and a third, Bunpou, has you put grammar tiles in order to build a short
-generated tale. Practice mixes the words, kanji and grammar you've already
+generated tale; some lines start with their particles already placed.
+Practice mixes the words, kanji and grammar you've already
 met, with no timer, until your lanterns run out.
 It's a static web app with no server: progress stays in the browser. The
 interface is in English or Indonesian, switched in Settings.
@@ -29,6 +30,9 @@ the word decks.
 Checks, as CI runs them: `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build`. The online demo runs on the owner's server behind a
 password: [`ops/caddy-demo.md`](ops/caddy-demo.md) (D76).
+CI also runs `npm run grammar:check`, shellcheck on the password command,
+and a gitleaks scan for secrets. `npm run demo:bundle` builds the bundle
+the demo serves.
 
 ## Layout
 
@@ -39,6 +43,7 @@ password: [`ops/caddy-demo.md`](ops/caddy-demo.md) (D76).
 | `public/`  | Fonts, card sounds, music and hosting headers                                                                                                                                                    |
 | `tests/`   | Vitest specs, one behaviour each                                                                                                                                                                 |
 | `ops/`     | Hosting the online demo behind a password: the Caddy block and the password command                                                                                                              |
+| `.github/` | The CI workflow                                                                                                                                                                                  |
 | `docs/`    | The guides and planning documents below                                                                                                                                                          |
 
 ## Read more
